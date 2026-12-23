@@ -84,6 +84,7 @@ public class ImportTests(ApiFixture api)
         { "binary.txt", [0x50, 0x4B, 0x03, 0x04, 0x00, 0xFF, 0xD8], "text/plain", HttpStatusCode.UnprocessableEntity },
         { "large.txt", Enumerable.Repeat((byte)'a', ImportService.MaxFileBytes + 1).ToArray(), "text/plain", HttpStatusCode.RequestEntityTooLarge },
         { "deep.md", Encoding.UTF8.GetBytes(new string('>', 60) + " x"), "text/markdown", HttpStatusCode.UnprocessableEntity },
+        { "deeper.md", Encoding.UTF8.GetBytes(new string('>', 5000) + " x"), "text/markdown", HttpStatusCode.UnprocessableEntity },
     };
 
     [Theory]
@@ -97,6 +98,31 @@ public class ImportTests(ApiFixture api)
         Assert.Equal(expected, response.StatusCode);
         var problem = JsonElement.Parse(await response.Content.ReadAsStringAsync());
         Assert.False(string.IsNullOrWhiteSpace(problem.GetProperty("detail").GetString()));
+    }
+
+    [Fact]
+    public async Task Upload_far_over_the_limit_gets_a_clear_413()
+    {
+        var alex = await api.SignInAsync("alex");
+        var response = await alex.ImportAsync("huge.txt", new byte[3 * ImportService.MaxFileBytes]);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Contains("1 MB", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Imported_nested_quotes_can_be_reopened()
+    {
+        var alex = await api.SignInAsync("alex");
+        var imported = await alex.ImportAsync("quotes.md", Encoding.UTF8.GetBytes(new string('>', 20) + " x")).JsonAsync();
+        (await alex.GetAsync($"/api/documents/{imported.GetProperty("id").GetGuid()}")).EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task Long_file_name_is_shortened_without_cutting_an_emoji_in_half()
+    {
+        var alex = await api.SignInAsync("alex");
+        var imported = await alex.ImportAsync(new string('a', 199) + "🚀.txt", "x"u8.ToArray()).JsonAsync();
+        Assert.StartsWith(new string('a', 150), imported.GetProperty("title").GetString());
     }
 
     private static string AllText(JsonElement node)

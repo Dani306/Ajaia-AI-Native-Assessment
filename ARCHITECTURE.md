@@ -39,9 +39,9 @@ The combined key makes duplicate shares impossible. Ownership lives only on the 
 
 ## Sign-in and permissions
 
-Login checks the password hash (ASP.NET Core Identity's hasher) and returns a 12-hour JWT in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie. Page scripts can't read it, and other sites can't send it with a write request.
+Login checks the password hash (ASP.NET Core Identity's hasher) and returns a 12-hour JWT in an `HttpOnly`, `Secure`, `SameSite=Lax` cookie. Page scripts can't read it, and other sites can't send it with a write request. Each request also checks that the account still exists. After ten wrong passwords for one email, sign-in for it pauses for up to a minute.
 
-Every endpoint needs a session unless it opts out. Every document and share operation then goes through one method, `DocumentService.RequireAccessAsync`:
+Every endpoint needs a session unless it opts out. All document access rules live in `DocumentService`. For saves and renames the rule is part of the SQL statement that writes, so nothing is stored once access has been removed:
 
 | | Read | Edit, rename | Delete, share |
 |---|---|---|---|
@@ -54,7 +54,7 @@ Strangers get 404 rather than 403, so guessing IDs doesn't reveal which document
 
 ## Content
 
-TipTap's JSON is stored as it is, so what you reopen is exactly what you saved. Before storing it, the API checks that it contains only node and mark types the editor supports. No HTML is stored or rendered.
+TipTap's JSON is stored as it is, so what you reopen is exactly what you saved. Before storing it, the API checks that it contains only what the editor can produce: known nodes, in allowed places, with known properties. No HTML is stored or rendered.
 
 Markdown files are parsed on the server and converted straight to that JSON.
 
@@ -82,4 +82,4 @@ If a save succeeds but its reply is lost, the retry would look like a conflict w
 
 1. Live co-editing with Yjs, which TipTap supports; it would replace the version check.
 2. Version history, starting from a snapshot table.
-3. Real accounts: sign-up, password reset, login rate limiting.
+3. Real accounts: sign-up, password reset, and sessions that can be ended from the server.

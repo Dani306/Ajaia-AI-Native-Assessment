@@ -12,6 +12,13 @@ public enum AccessLevel
     Owner,
 }
 
+public static class DocumentRules
+{
+    /// <summary>PostgreSQL can't store the null character.</summary>
+    public const string NoNullCharacter = @"[^\0]*";
+    public const string TitleMessage = "Document names can't contain that character.";
+}
+
 public record DocumentSummary(
     Guid Id,
     string Title,
@@ -33,12 +40,15 @@ public record DocumentResponse(
     JsonElement Content);
 
 public record CreateDocumentRequest(
-    [MaxLength(AppDbContext.MaxTitleLength)] string? Title,
+    [MaxLength(AppDbContext.MaxTitleLength, ErrorMessage = "Document names can be up to 200 characters."),
+     RegularExpression(DocumentRules.NoNullCharacter, ErrorMessage = DocumentRules.TitleMessage)]
+    string? Title,
     JsonElement? Content);
 
 public record RenameDocumentRequest(
     [Required(ErrorMessage = "Enter a document name."),
-     MaxLength(AppDbContext.MaxTitleLength, ErrorMessage = "Document names can be up to 200 characters.")]
+     MaxLength(AppDbContext.MaxTitleLength, ErrorMessage = "Document names can be up to 200 characters."),
+     RegularExpression(DocumentRules.NoNullCharacter, ErrorMessage = DocumentRules.TitleMessage)]
     string Title);
 
 /// <param name="BaseVersion">The version the edit started from.</param>
@@ -46,6 +56,11 @@ public record SaveContentRequest(JsonElement Content, [Range(1, int.MaxValue)] i
 
 public record SaveContentResponse(int Version, DateTime UpdatedAt);
 
-public record ShareRequest([Required, EnumDataType(typeof(SharePermission))] SharePermission? Permission);
+/// <param name="Permission">Text rather than an enum, because enum parsing also accepts "viewer,editor".</param>
+public record ShareRequest(
+    [Required, AllowedValues("viewer", "editor", ErrorMessage = "Choose viewer or editor access.")] string Permission)
+{
+    public SharePermission ToPermission() => Permission == "editor" ? SharePermission.Editor : SharePermission.Viewer;
+}
 
 public record ShareResponse(UserResponse User, SharePermission Permission, DateTime CreatedAt);

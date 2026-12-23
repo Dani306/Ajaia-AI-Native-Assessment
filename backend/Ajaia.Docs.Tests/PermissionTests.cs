@@ -84,6 +84,8 @@ public class PermissionTests(ApiFixture api)
         (await alex.DeleteAsync($"/api/documents/{id}/shares/{userId}")).EnsureSuccessStatusCode();
 
         Assert.Equal(HttpStatusCode.NotFound, (await james.GetAsync($"/api/documents/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await james.SaveAsync(id, NewContent, 1)).StatusCode);
+        Assert.DoesNotContain(id.ToString(), await james.GetStringAsync("/api/documents"));
     }
 
     [Fact]
@@ -93,7 +95,10 @@ public class PermissionTests(ApiFixture api)
         var id = await alex.CreateDocumentAsync();
         var me = (await alex.GetAsync("/api/auth/me").JsonAsync()).GetProperty("id").GetGuid();
 
-        Assert.Equal(HttpStatusCode.BadRequest, (await alex.ShareAsync(id, "sarah", "owner")).StatusCode);
+        foreach (var permission in new[] { "owner", "", "1", "viewer,editor" })
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, (await alex.ShareAsync(id, "sarah", permission)).StatusCode);
+        }
         Assert.Equal(HttpStatusCode.BadRequest,
             (await alex.PutAsJsonAsync($"/api/documents/{id}/shares/{me}", new { permission = "editor" })).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound,

@@ -16,7 +16,7 @@ public class SharesController(ShareService shares) : ControllerBase
     /// <summary>Gives someone access, or changes the access they already have.</summary>
     [HttpPut("{userId:guid}")]
     public Task<ShareResponse> Set(Guid documentId, Guid userId, ShareRequest request, CancellationToken ct) =>
-        shares.SetAsync(User.GetUserId(), documentId, userId, request.Permission!.Value, ct);
+        shares.SetAsync(User.GetUserId(), documentId, userId, request.ToPermission(), ct);
 
     [HttpDelete("{userId:guid}")]
     public async Task<IActionResult> Revoke(Guid documentId, Guid userId, CancellationToken ct)

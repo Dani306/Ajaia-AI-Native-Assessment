@@ -29,10 +29,11 @@ I set the product scope, chose the stack, and gave Claude a detailed specificati
 | "Something went wrong" when a session ended during editing | Found in browser testing; replaced with a message that says what to do |
 | First version of the deployment | Testing the live site showed the first sign-in took 15 seconds on the free server. Compiling ahead of time and warming up at startup brought it to 1.9 seconds |
 | Editor header that scrolled away with the page | A usability review showed that, far down a long document, the save status and "not saved" warnings were out of sight. Only the document scrolls now |
+| Backend that passed all 37 of its tests | A later audit attacked the API directly and still found bugs: lists nested seven levels deep couldn't be saved, and some malformed requests caused server errors. Fixed, with a test for each |
 
 ## How it was verified
 
-**Automated:** 37 backend tests, 34 of which run the real application against real PostgreSQL with no mocked permissions. 14 frontend tests cover autosave timing, retries, conflicts, error messages and dropped files.
+**Automated:** 70 backend tests, 61 of which run the real application against real PostgreSQL with no mocked permissions. 14 frontend tests cover autosave timing, retries, conflicts, error messages and dropped files.
 
 **Testing the tests:** in a throwaway copy, the viewer rule and the version check were deliberately removed. Of the seven tests run against it, the three that cover those rules failed.
 
@@ -52,7 +53,7 @@ I set the product scope, chose the stack, and gave Claude a detailed specificati
 
 **On the live site**, signed in as each demo user: creating, formatting, autosave, import and sharing work; an editor can't share or delete; a viewer can't save, rename or change their own access, even by calling the API directly.
 
-**Security review:** every document endpoint goes through one access check; simultaneous saves were tested directly (four at once, exactly one accepted); stored content is checked against a list of allowed types; and no secrets are in the source.
+**Security audit:** 163 checks sent straight to the API, without the frontend: forged and expired tokens, guessed document IDs, each role trying what it may not do, access removed during a save, malformed content, and unusual files. The first run found 40 genuine failures, several with the same cause; after the fixes all pass.
 
 ## What AI did not decide
 

@@ -14,8 +14,7 @@ public class DocumentService(AppDbContext db, ILogger<DocumentService> logger)
     public const string DefaultTitle = "Untitled document";
 
     public async Task<List<DocumentSummary>> ListAsync(Guid userId, CancellationToken ct) =>
-        await db.Documents
-            .Where(d => d.OwnerId == userId || d.Shares.Any(s => s.UserId == userId))
+        await ReadableBy(userId)
             .OrderByDescending(d => d.UpdatedAt)
             .Take(MaxListed)
             .Select(ToSummary(userId))
@@ -23,10 +22,11 @@ public class DocumentService(AppDbContext db, ILogger<DocumentService> logger)
 
     public async Task<DocumentResponse> GetAsync(Guid userId, Guid id, CancellationToken ct)
     {
-        await RequireAccessAsync(userId, id, AccessLevel.Viewer, ct);
-        var summary = await db.Documents.Where(d => d.Id == id).Select(ToSummary(userId)).SingleAsync(ct);
-        var body = await db.Documents.Where(d => d.Id == id)
-            .Select(d => new { d.ContentJson, d.Version }).SingleAsync(ct);
+        var readable = ReadableBy(userId).Where(d => d.Id == id);
+        var summary = await readable.Select(ToSummary(userId)).SingleOrDefaultAsync(ct)
+            ?? throw NotFound(userId, id);
+        var body = await readable.Select(d => new { d.ContentJson, d.Version }).SingleOrDefaultAsync(ct)
+            ?? throw NotFound(userId, id);
 
         return new DocumentResponse(summary.Id, summary.Title, summary.Access, summary.Owner, summary.ShareCount,
             summary.CreatedAt, summary.UpdatedAt, body.Version, JsonElement.Parse(body.ContentJson));
@@ -49,34 +49,34 @@ public class DocumentService(AppDbContext db, ILogger<DocumentService> logger)
 
     public async Task<DocumentSummary> RenameAsync(Guid userId, Guid id, string title, CancellationToken ct)
     {
-        await RequireAccessAsync(userId, id, AccessLevel.Editor, ct);
         // Leaves Version alone: a rename must not make someone's unsaved typing conflict.
-        await db.Documents.Where(d => d.Id == id).ExecuteUpdateAsync(update => update
+        var renamed = await EditableBy(userId).Where(d => d.Id == id).ExecuteUpdateAsync(update => update
             .SetProperty(d => d.Title, title.Trim())
             .SetProperty(d => d.UpdatedAt, DateTime.UtcNow), ct);
-        return await db.Documents.Where(d => d.Id == id).Select(ToSummary(userId)).SingleAsync(ct);
+        if (renamed == 0) await RequireAccessAsync(userId, id, AccessLevel.Editor, ct); // says why
+        return await ReadableBy(userId).Where(d => d.Id == id).Select(ToSummary(userId)).SingleOrDefaultAsync(ct)
+            ?? throw NotFound(userId, id);
     }
 
     /// <summary>
-    /// Saves only if the edit was based on the latest version. The check and the write are
-    /// one SQL statement, so two people saving at once can't overwrite each other.
+    /// Saves only if the edit was based on the latest version. The access check, version check and
+    /// write are one SQL statement, so two people saving at once can't overwrite each other and
+    /// nothing is saved once access has been removed.
     /// </summary>
     public async Task<SaveContentResponse> SaveContentAsync(
         Guid userId, Guid id, string contentJson, int baseVersion, CancellationToken ct)
     {
-        await RequireAccessAsync(userId, id, AccessLevel.Editor, ct);
         var now = DateTime.UtcNow;
-        var saved = await db.Documents.Where(d => d.Id == id && d.Version == baseVersion)
+        var saved = await EditableBy(userId).Where(d => d.Id == id && d.Version == baseVersion)
             .ExecuteUpdateAsync(update => update
                 .SetProperty(d => d.ContentJson, contentJson)
                 .SetProperty(d => d.Version, d => d.Version + 1)
                 .SetProperty(d => d.UpdatedAt, now), ct);
-        if (saved == 0)
-        {
-            throw new ApiException(StatusCodes.Status409Conflict,
-                "This document was changed somewhere else after you opened it.");
-        }
-        return new SaveContentResponse(baseVersion + 1, now);
+        if (saved == 1) return new SaveContentResponse(baseVersion + 1, now);
+
+        await RequireAccessAsync(userId, id, AccessLevel.Editor, ct);
+        throw new ApiException(StatusCodes.Status409Conflict,
+            "This document was changed somewhere else after you opened it.");
     }
 
     public async Task DeleteAsync(Guid userId, Guid id, CancellationToken ct)
@@ -87,8 +87,8 @@ public class DocumentService(AppDbContext db, ILogger<DocumentService> logger)
     }
 
     /// <summary>
-    /// The single access rule for documents and shares. People with no access get 404 rather
-    /// than 403, so guessing ids doesn't reveal which documents exist.
+    /// Throws unless the user has the required access. People with no access get 404 rather than
+    /// 403, so guessing ids doesn't reveal which documents exist.
     /// </summary>
     public async Task RequireAccessAsync(Guid userId, Guid id, AccessLevel required, CancellationToken ct)
     {
@@ -111,15 +111,30 @@ public class DocumentService(AppDbContext db, ILogger<DocumentService> logger)
         };
         if (access is null)
         {
-            throw new ApiException(StatusCodes.Status404NotFound,
-                "This document doesn't exist, or you don't have access to it.");
+            throw NotFound(userId, id);
         }
         if (access < required)
         {
+            logger.LogWarning("User {UserId} with {Access} access was refused {Required} access to document {DocumentId}",
+                userId, access, required, id);
             throw new ApiException(StatusCodes.Status403Forbidden, required == AccessLevel.Owner
                 ? "Only the owner can do this."
                 : "You have view-only access to this document.");
         }
+    }
+
+    private IQueryable<Document> ReadableBy(Guid userId) =>
+        db.Documents.Where(d => d.OwnerId == userId || d.Shares.Any(s => s.UserId == userId));
+
+    private IQueryable<Document> EditableBy(Guid userId) => db.Documents.Where(d => d.OwnerId == userId
+        || d.Shares.Any(s => s.UserId == userId && s.Permission == SharePermission.Editor));
+
+    private ApiException NotFound(Guid userId, Guid id)
+    {
+        logger.LogWarning("User {UserId} asked for document {DocumentId}, which is missing or not shared with them",
+            userId, id);
+        return new ApiException(StatusCodes.Status404NotFound,
+            "This document doesn't exist, or you don't have access to it.");
     }
 
     private static Expression<Func<Document, DocumentSummary>> ToSummary(Guid userId) => d => new DocumentSummary(

@@ -34,10 +34,8 @@ public partial class ImportService(DocumentService documents)
             throw new ApiException(StatusCodes.Status422UnprocessableEntity, "This file is empty.");
         }
 
-        var content = extension == ".md" ? MarkdownConverter.Convert(text) : FromPlainText(text);
-        var title = Path.GetFileNameWithoutExtension(fileName).Trim();
-        if (title.Length > AppDbContext.MaxTitleLength) title = title[..AppDbContext.MaxTitleLength];
-        return await documents.CreateAsync(userId, title, Validate(content), ct);
+        var content = ToContent(text, isMarkdown: extension == ".md");
+        return await documents.CreateAsync(userId, TitleFrom(fileName), content, ct);
     }
 
     /// <summary>Blank lines separate paragraphs; other line breaks are kept inside them.</summary>
@@ -46,13 +44,24 @@ public partial class ImportService(DocumentService documents)
             .Where(block => block.Length > 0)
             .Select(block => MarkdownConverter.Node("paragraph", MarkdownConverter.TextWithLineBreaks(block)))]);
 
-    private static string Validate(JsonObject content)
+    private static string TitleFrom(string fileName)
+    {
+        var title = string.Concat(Path.GetFileNameWithoutExtension(fileName).Where(c => !char.IsControl(c))).Trim();
+        if (title.Length <= AppDbContext.MaxTitleLength) return title;
+        var end = AppDbContext.MaxTitleLength;
+        return title[..(char.IsHighSurrogate(title[end - 1]) ? end - 1 : end)]; // never half an emoji
+    }
+
+    private static string ToContent(string text, bool isMarkdown)
     {
         try
         {
+            var content = isMarkdown ? MarkdownConverter.Convert(text) : FromPlainText(text);
             return DocumentContent.Validate(JsonElement.Parse(content.ToJsonString()));
         }
-        catch (Exception e) when (e is JsonException or ApiException { StatusCode: StatusCodes.Status400BadRequest })
+        // Markdig, System.Text.Json and DocumentContent each have their own nesting limit.
+        catch (Exception e) when (e is ArgumentException or JsonException
+            or ApiException { StatusCode: StatusCodes.Status400BadRequest })
         {
             throw new ApiException(StatusCodes.Status422UnprocessableEntity,
                 "This file's structure is too deeply nested to import.");

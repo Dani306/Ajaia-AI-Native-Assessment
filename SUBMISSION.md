@@ -49,7 +49,7 @@ Password for all three: `Demo@123`
 
 - Live co-editing, comments, version history
 - `.docx` import and document export
-- Sign-up, password reset, login rate limiting
+- Sign-up and password reset
 
 ## With another 2–4 hours
 

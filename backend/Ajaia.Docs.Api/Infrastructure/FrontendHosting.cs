@@ -29,14 +29,21 @@ public static class FrontendHosting
 
     public static void UseSecurityHeaders(this WebApplication app) => app.Use((context, next) =>
     {
-        var headers = context.Response.Headers;
-        headers.XContentTypeOptions = "nosniff";
-        headers["Referrer-Policy"] = "same-origin";
-        // Swagger's page needs inline scripts, which this policy forbids.
-        if (!context.Request.Path.StartsWithSegments("/swagger"))
+        // Added as the response starts, because error handling clears headers that were set earlier.
+        context.Response.OnStarting(() =>
         {
-            headers.ContentSecurityPolicy = ContentSecurityPolicy;
-        }
+            var headers = context.Response.Headers;
+            headers.XContentTypeOptions = "nosniff";
+            headers["Referrer-Policy"] = "same-origin";
+            if (!app.Environment.IsDevelopment()) headers.StrictTransportSecurity = "max-age=31536000";
+            if (context.Request.Path.StartsWithSegments("/api")) headers.CacheControl = "no-store"; // private data
+            // Swagger's page needs inline scripts, which this policy forbids.
+            if (!context.Request.Path.StartsWithSegments("/swagger"))
+            {
+                headers.ContentSecurityPolicy = ContentSecurityPolicy;
+            }
+            return Task.CompletedTask;
+        });
         return next(context);
     });
 }

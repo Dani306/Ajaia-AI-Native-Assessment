@@ -4,6 +4,7 @@ using Ajaia.Docs.Api.Data;
 using Ajaia.Docs.Api.Infrastructure;
 using Ajaia.Docs.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,6 +25,8 @@ builder.Services.AddDbContext<AppDbContext>((services, options) =>
 
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddSingleton<TokenService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<DocumentService>();
 builder.Services.AddScoped<ShareService>();
@@ -42,12 +45,29 @@ builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationSc
                 context.Token = context.Request.Cookies[TokenService.CookieName];
                 return Task.CompletedTask;
             },
+            // A token stays valid for hours, so also check that its account still exists.
+            OnTokenValidated = async context =>
+            {
+                if (context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<IAuthorizeData>() is null) return;
+                var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                var id = context.Principal!.GetUserId();
+                if (!await db.Users.AnyAsync(u => u.Id == id, context.HttpContext.RequestAborted))
+                {
+                    context.Fail("The account no longer exists.");
+                }
+            },
         };
     });
 builder.Services.AddAuthorization();
 
 builder.Services.AddControllers().AddJsonOptions(options =>
-    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.CamelCase)));
+{
+    options.AllowInputFormatterExceptionMessages = false; // they name internal types
+    options.JsonSerializerOptions.MaxDepth = DocumentContent.MaxJsonDepth;
+    options.JsonSerializerOptions.AllowDuplicateProperties = false;
+    options.JsonSerializerOptions.Converters.Add(
+        new JsonStringEnumConverter(JsonNamingPolicy.CamelCase, allowIntegerValues: false));
+});
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddSwaggerGen();
@@ -66,8 +86,8 @@ app.UseAuthorization();
 // Every endpoint needs a signed-in user unless it opts out with [AllowAnonymous].
 app.MapControllers().RequireAuthorization();
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
-app.MapFallback("/api/{**path}", () => Results.NotFound()); // not the web page
-app.MapFallbackToFile("index.html", FrontendHosting.StaticFiles); // Angular handles every other address
+// Angular handles every address outside the API.
+app.MapFallbackToFile("{*path:nonfile:regex(^(?!api(/|$)))}", "index.html", FrontendHosting.StaticFiles);
 
 await using (var scope = app.Services.CreateAsyncScope())
 {

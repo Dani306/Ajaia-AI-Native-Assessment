@@ -9,7 +9,7 @@ Each item is ticked only after it has been run and tested.
 - [x] Permissions enforced by the API
 - [x] Sharing: grant, change and revoke access
 - [x] Import `.txt` and `.md`
-- [x] Automated tests for the backend (37, of which 34 use real PostgreSQL) and the frontend (14)
+- [x] Automated tests for the backend (70, of which 61 use real PostgreSQL) and the frontend (14)
 - [x] Login page, sidebar and dashboard
 - [x] Rich-text editor and toolbar
 - [x] Autosave with version check, retry and conflict handling
@@ -18,6 +18,7 @@ Each item is ticked only after it has been run and tested.
 - [x] Docker image built and started against an empty database
 - [x] README, ARCHITECTURE, AI_WORKFLOW, SUBMISSION
 - [x] Live deployment tested as all three users
+- [x] Backend and security audit: direct API attacks, fixes and regression tests
 - [ ] Walkthrough video
 
 ## Should have

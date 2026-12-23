@@ -17,20 +17,21 @@ public class DocumentsController(DocumentService documents, ImportService import
     public Task<DocumentResponse> Get(Guid id, CancellationToken ct) => documents.GetAsync(User.GetUserId(), id, ct);
 
     [HttpPost]
+    [RequestSizeLimit(4 * DocumentContent.MaxLength)]
     public async Task<IActionResult> Create(CreateDocumentRequest request, CancellationToken ct)
     {
         var content = request.Content is { } given ? DocumentContent.Validate(given) : DocumentContent.Empty;
         var created = await documents.CreateAsync(User.GetUserId(), request.Title, content, ct);
-        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+        return Created($"/api/documents/{created.Id}", created);
     }
 
     /// <summary>Creates a document from a .txt or .md file of up to 1 MB.</summary>
     [HttpPost("import")]
-    [RequestSizeLimit(2 * ImportService.MaxFileBytes)]
+    [RequestSizeLimit(2 * ImportService.MaxFileBytes), MaxUpload(2 * ImportService.MaxFileBytes)]
     public async Task<IActionResult> Import(IFormFile file, CancellationToken ct)
     {
         var created = await imports.ImportAsync(User.GetUserId(), file, ct);
-        return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
+        return Created($"/api/documents/{created.Id}", created);
     }
 
     [HttpPatch("{id:guid}")]

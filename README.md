@@ -113,7 +113,7 @@ Render creates the database, connects the app to it, and generates `Jwt__Key`. T
 ## Known limitations
 
 - No live co-editing. If two people edit at once, the second save is stopped and that person can keep their text as a copy or load the latest version.
-- Accounts are the three demo users: no sign-up, password reset or login rate limiting.
+- Accounts are the three demo users: no sign-up or password reset. Signing out clears the browser's session, but a copied session would stay valid for up to 12 hours.
 - The document list shows the 200 most recently changed documents.
 - On the free tier the server sleeps when idle, so the first visit can take about a minute.
 - Render's free database expires 30 days after it is created, and has no backups. Any other PostgreSQL server works by changing `ConnectionStrings__Default`.
