@@ -2,8 +2,8 @@
 
 A lightweight collaborative document editor: write rich-text documents, import `.txt` and `.md` files, and share them with other people as viewers or editors.
 
-- **Live app:** _TODO: add after deployment_
-- **API documentation:** `/swagger` on the live app
+- **Live app:** https://ajaia-docs-pgf3.onrender.com
+- **API documentation:** https://ajaia-docs-pgf3.onrender.com/swagger
 
 ## Demo accounts
 

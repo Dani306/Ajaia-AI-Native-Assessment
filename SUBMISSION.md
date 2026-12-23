@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Live app | _TODO: add after deployment_ |
-| API documentation | _TODO: live app address + `/swagger`_ |
+| Live app | https://ajaia-docs-pgf3.onrender.com |
+| API documentation | https://ajaia-docs-pgf3.onrender.com/swagger |
 | Source repository | https://github.com/Dani306/Ajaia-AI-Native-Assessment |
 | Walkthrough video | _TODO: also in `walkthrough-video-url.txt`_ |
 
