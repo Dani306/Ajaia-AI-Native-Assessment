@@ -6,7 +6,7 @@
 |---|---|
 | Live app | _TODO: add after deployment_ |
 | API documentation | _TODO: live app address + `/swagger`_ |
-| Source repository | _TODO: add after pushing to GitHub_ |
+| Source repository | https://github.com/Dani306/Ajaia-AI-Native-Assessment |
 | Walkthrough video | _TODO: also in `walkthrough-video-url.txt`_ |
 
 The free server sleeps when idle, so the first load can take about a minute.
