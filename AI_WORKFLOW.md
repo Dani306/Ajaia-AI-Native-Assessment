@@ -29,7 +29,8 @@ I set the product scope, chose the stack, and gave Claude a detailed specificati
 | "Something went wrong" when a session ended during editing | Found in browser testing; replaced with a message that says what to do |
 | First version of the deployment | Testing the live site showed the first sign-in took 15 seconds on the free server. Compiling ahead of time and warming up at startup brought it to 1.9 seconds |
 | Editor header that scrolled away with the page | A usability review showed that, far down a long document, the save status and "not saved" warnings were out of sight. Only the document scrolls now |
-| Backend that passed all 37 of its tests | A later audit attacked the API directly and still found bugs: lists nested seven levels deep couldn't be saved, and some malformed requests caused server errors. Fixed, with a test for each |
+| Backend that passed all 37 of its tests | A later audit attacked the API directly and still found bugs: lists nested seven levels deep couldn't be saved, and some malformed requests caused server errors. Fixed, with a test for most of them |
+| A second tab that kept showing the previous account | Found while testing the release as Alex and Sarah on the live site; open tabs now follow an account switch |
 
 ## How it was verified
 

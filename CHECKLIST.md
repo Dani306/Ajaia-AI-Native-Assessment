@@ -19,6 +19,7 @@ Each item is ticked only after it has been run and tested.
 - [x] README, ARCHITECTURE, AI_WORKFLOW, SUBMISSION
 - [x] Live deployment tested as all three users
 - [x] Backend and security audit: direct API attacks, fixes and regression tests
+- [x] Full Alex and Sarah workflow on the live site: create, refresh, import, share as viewer, then as editor
 - [x] Release check: production builds, missing settings, empty database, restart, no cross-site access
 - [ ] Walkthrough video
 
