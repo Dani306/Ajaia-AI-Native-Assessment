@@ -10,9 +10,10 @@ RUN npm run build
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS backend
 WORKDIR /src
 COPY backend/Ajaia.Docs.Api/Ajaia.Docs.Api.csproj ./
-RUN dotnet restore
+# ReadyToRun compiles ahead of time, so the app starts and first responds faster on a small server.
+RUN dotnet restore --use-current-runtime -p:PublishReadyToRun=true
 COPY backend/Ajaia.Docs.Api/ ./
-RUN dotnet publish -c Release -o /app --no-restore
+RUN dotnet publish -c Release -o /app --no-restore --use-current-runtime --self-contained false -p:PublishReadyToRun=true
 
 # 3. One small image that serves both
 FROM mcr.microsoft.com/dotnet/aspnet:10.0

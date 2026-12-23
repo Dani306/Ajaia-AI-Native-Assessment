@@ -77,6 +77,7 @@ await using (var scope = app.Services.CreateAsyncScope())
     {
         await DemoData.SeedAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>());
     }
+    await WarmUp.RunAsync(scope.ServiceProvider);
 }
 
 app.Run();
