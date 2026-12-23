@@ -1,0 +1,54 @@
+# AI workflow
+
+## Tools
+
+**Claude Code** (Claude Opus 5.6, desktop app) for planning, code, tests, browser testing and documentation. No AI is used inside the product itself.
+
+## How the work was split
+
+I set the product scope, chose the stack, and gave Claude a detailed specification. I asked for an architecture review before any code, approved it, and set the working rules: one feature at a time, each one run and tested before the next, and no major design change without my approval. Claude wrote most of the code and ran the checks described below.
+
+<!-- TODO (Dani): add one or two sentences on what you reviewed or changed yourself. -->
+
+## Where AI saved the most time
+
+- Turning the specification into an architecture with explicit scope cuts
+- Writing the API, Angular components and tests across two languages
+- Diagnosing build and environment failures from logs
+- Repeating full user journeys in a real browser as three different people
+
+## What was changed or rejected
+
+| AI output or suggestion | What happened |
+|---|---|
+| A first version started in Next.js | Stopped and removed; I chose Angular and .NET instead |
+| My specification's separate rename endpoint and share IDs | Simplified after review to one `PATCH`, and a document + user key that rules out duplicates |
+| Lucide's Angular icon package | Replaced. It is a single 19 MB file that crashed the production build; importing 26 single icons brought the first download to about 90 kB |
+| An indirect dependency with a known high-severity vulnerability | Caught because warnings are treated as errors; pinned to a patched version |
+| TipTap's default trailing paragraph | Turned off, because it could change and re-save a document that someone only clicked into |
+| "Something went wrong" when a session ended during editing | Found in browser testing; replaced with a message that says what to do |
+
+## How it was verified
+
+**Automated:** 34 API tests run the real application against real PostgreSQL, with no mocked permissions. 10 frontend tests cover autosave timing, retries, conflicts and error messages.
+
+**Testing the tests:** in a throwaway copy, the viewer rule and the version check were deliberately removed. Of the seven tests run against it, the three that cover those rules failed.
+
+**In the browser**, on the production build:
+
+- Formatting is identical after a refresh
+- A viewer gets no editing tools, and a direct API save returns 403
+- An editor can edit but not share or delete
+- Two conflicting edits: neither is lost
+- Server stopped while typing: warning shown, text kept, saved by itself when the server returned
+- Leaving right after typing still saves
+- Signed out while typing: text kept, and saved after signing back in
+- Changing and removing access takes effect; a removed person can no longer open the document
+- Markdown import, and rejection of wrong, empty and oversized files
+- Search, delete with confirmation, and phone-sized layouts
+
+**Security review:** every document endpoint goes through one access check; simultaneous saves were tested directly (four at once, exactly one accepted); stored content is checked against a list of allowed types; and no secrets are in the source.
+
+## What AI did not decide
+
+Scope, stack, architecture approval, and which accounts and services to use were my decisions.

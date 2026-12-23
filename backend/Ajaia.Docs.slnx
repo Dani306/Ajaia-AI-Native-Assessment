@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Ajaia.Docs.Api/Ajaia.Docs.Api.csproj" />
+  <Project Path="Ajaia.Docs.Tests/Ajaia.Docs.Tests.csproj" />
+</Solution>

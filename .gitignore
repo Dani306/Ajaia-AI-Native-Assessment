@@ -1,0 +1,12 @@
+node_modules/
+bin/
+obj/
+dist/
+.angular/
+.vs/
+.vscode/
+.idea/
+*.user
+.env
+.env.*
+!.env.example

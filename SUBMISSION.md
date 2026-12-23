@@ -1,0 +1,58 @@
+# Submission
+
+## Links
+
+| | |
+|---|---|
+| Live app | _TODO: add after deployment_ |
+| API documentation | _TODO: live app address + `/swagger`_ |
+| Source repository | _TODO: add after pushing to GitHub_ |
+| Walkthrough video | _TODO: also in `walkthrough-video-url.txt`_ |
+
+The free server sleeps when idle, so the first load can take about a minute.
+
+## Demo accounts
+
+Password for all three: `Demo@123`
+
+| Person | Email |
+|---|---|
+| Alex Morgan | alex@ajaia.demo |
+| Sarah Chen | sarah@ajaia.demo |
+| James Wilson | james@ajaia.demo |
+
+**To review sharing:** sign in as Alex, create a document, and share it with Sarah as "Can edit" and James as "Can view". Log out and open it as each of them.
+
+## What is included
+
+| File or folder | Contents |
+|---|---|
+| `frontend/` | Angular app |
+| `backend/` | ASP.NET Core API and its tests |
+| `README.md` | Setup, configuration, tests, deployment |
+| `ARCHITECTURE.md` | Design, priorities and tradeoffs |
+| `AI_WORKFLOW.md` | How AI was used and checked |
+| `CHECKLIST.md` | What was built and what was cut |
+| `Dockerfile`, `docker-compose.yml`, `render.yaml` | Local and hosted deployment |
+| `walkthrough-video-url.txt` | Video link |
+
+## Working end to end
+
+- Sign in, sign out and switch accounts
+- Create, rename, edit, delete and search documents
+- Rich text: bold, italic, underline, strikethrough, three heading levels, lists, quotes, alignment, undo and redo
+- Autosave with retry and conflict protection
+- `.txt` and `.md` import, up to 1 MB
+- Sharing as viewer or editor, enforced by the API
+
+## Not included
+
+- Live co-editing, comments, version history
+- `.docx` import and document export
+- Sign-up, password reset, login rate limiting
+
+## With another 2–4 hours
+
+1. Version history with restore, built on the version number each save already has
+2. Presence: show who else has the document open, to avoid conflicts before they happen
+3. `.docx` import and Markdown export

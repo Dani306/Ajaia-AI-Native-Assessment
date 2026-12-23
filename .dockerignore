@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/.angular
+**/bin
+**/obj
+.git
+**/.env*
+*.md

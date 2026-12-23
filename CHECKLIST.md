@@ -1,0 +1,31 @@
+# Checklist
+
+Each item is ticked only after it has been run and tested.
+
+## Must have
+- [x] Project setup, database schema and migration, demo users
+- [x] Login, logout, current user
+- [x] Create, list, open, rename and delete documents
+- [x] Permissions enforced by the API
+- [x] Sharing: grant, change and revoke access
+- [x] Import `.txt` and `.md`
+- [x] Automated tests against real PostgreSQL (34) and for the frontend (10)
+- [x] Login page, sidebar and dashboard
+- [x] Rich-text editor and toolbar
+- [x] Autosave with version check, retry and conflict handling
+- [x] Share dialog
+- [x] API serving the frontend as one app, in production mode
+- [x] Docker image built and started against an empty database
+- [x] README, ARCHITECTURE, AI_WORKFLOW, SUBMISSION
+- [ ] Live deployment tested
+- [ ] Walkthrough video
+
+## Should have
+- [x] Viewer and Editor roles
+- [x] Search, responsive layout, Swagger
+
+## Nice to have
+- [x] Text alignment
+
+## Cut
+Real-time editing, comments, version history, `.docx` import, export
