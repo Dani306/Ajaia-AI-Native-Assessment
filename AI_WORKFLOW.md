@@ -8,7 +8,7 @@
 
 I set the product scope, chose the stack, and gave Claude a detailed specification. I asked for an architecture review before any code, approved it, and set the working rules: one feature at a time, each one run and tested before the next, and no major design change without my approval. Claude wrote most of the code and ran the checks described below.
 
-<!-- TODO (Dani): add one or two sentences on what you reviewed or changed yourself. -->
+I stopped and removed the first version, then chose the stack and approved the design before any new code was written. Once the app worked, I asked for separate usability, security and release reviews, which found several of the problems listed below. I also signed in as each demo user on the live site so that each role could be checked there.
 
 ## Where AI saved the most time
 
