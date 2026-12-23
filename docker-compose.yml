@@ -24,6 +24,7 @@ services:
       # Development: creates a temporary sign-in key and allows cookies over plain http.
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Default: Host=db;Database=ajaia_docs;Username=postgres;Password=postgres
+      SeedDemoData: "true"
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:

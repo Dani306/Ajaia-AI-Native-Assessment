@@ -77,8 +77,11 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages(); // gives bare 401/404 responses a ProblemDetails body
 app.UseSecurityHeaders();
-app.UseSwagger();
-app.UseSwaggerUI();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 app.UseFrontendFiles();
 app.UseAuthentication();
 app.UseAuthorization();

@@ -5,9 +5,10 @@
 | | |
 |---|---|
 | Live app | https://ajaia-docs-pgf3.onrender.com |
-| API documentation | https://ajaia-docs-pgf3.onrender.com/swagger |
+| API | https://ajaia-docs-pgf3.onrender.com/api (needs a signed-in session) |
+| API status | https://ajaia-docs-pgf3.onrender.com/health |
 | Source repository | https://github.com/Dani306/Ajaia-AI-Native-Assessment |
-| Walkthrough video | _TODO: also in `walkthrough-video-url.txt`_ |
+| Walkthrough video | _TODO: also in `WALKTHROUGH_URL.txt`_ |
 
 The free server sleeps when idle, so the first load can take about a minute. The free database expires 30 days after deployment.
 
@@ -34,7 +35,7 @@ Password for all three: `Demo@123`
 | `AI_WORKFLOW.md` | How AI was used and checked |
 | `CHECKLIST.md` | What was built and what was cut |
 | `Dockerfile`, `docker-compose.yml`, `render.yaml` | Local and hosted deployment |
-| `walkthrough-video-url.txt` | Video link |
+| `WALKTHROUGH_URL.txt` | Video link |
 
 ## Working end to end
 

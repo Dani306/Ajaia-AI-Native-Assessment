@@ -3,7 +3,7 @@
 A lightweight collaborative document editor: write rich-text documents, import `.txt` and `.md` files, and share them with other people as viewers or editors.
 
 - **Live app:** https://ajaia-docs-pgf3.onrender.com
-- **API documentation:** https://ajaia-docs-pgf3.onrender.com/swagger
+- **API:** https://ajaia-docs-pgf3.onrender.com/api (needs a signed-in session) · **Status:** https://ajaia-docs-pgf3.onrender.com/health
 
 ## Demo accounts
 
@@ -65,7 +65,7 @@ Needs the [.NET 10 SDK](https://dotnet.microsoft.com/download), Node 20.19+ (or 
    npm start
    ```
 
-To use your own PostgreSQL server, set `ConnectionStrings__Default` before step 2.
+To use your own PostgreSQL server, set `ConnectionStrings__Default` before step 2. In development, interactive API documentation is at http://localhost:5080/swagger; it is turned off in production.
 
 ## Configuration
 
@@ -77,6 +77,8 @@ Set through environment variables. Locally, every value has a working default.
 | `Jwt__Key` | Yes | Random text of at least 32 characters that signs sessions. The app won't start without it. In development a temporary key is generated, so restarting the API signs everyone out. |
 | `SeedDemoData` | For the demo | `true` creates the demo accounts in an empty database |
 | `PORT` | Set by the host | Port to listen on |
+
+There is no CORS setting: the frontend and API share one address, so requests from other sites are not allowed.
 
 ## Database migrations
 
@@ -108,7 +110,7 @@ One Docker image serves both the frontend and the API. [`render.yaml`](render.ya
 1. In Render, choose **New → Blueprint** and select this repository.
 2. Check that both plans say **Free**, then apply.
 
-Render creates the database, connects the app to it, and generates `Jwt__Key`. There are no secrets to copy.
+Render creates the database, connects the app to it, and generates `Jwt__Key`. There are no secrets to copy. Pushing to `main` deploys again; documents are kept, because they live in the database rather than in the container.
 
 ## Known limitations
 

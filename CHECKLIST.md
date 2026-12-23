@@ -19,11 +19,12 @@ Each item is ticked only after it has been run and tested.
 - [x] README, ARCHITECTURE, AI_WORKFLOW, SUBMISSION
 - [x] Live deployment tested as all three users
 - [x] Backend and security audit: direct API attacks, fixes and regression tests
+- [x] Release check: production builds, missing settings, empty database, restart, no cross-site access
 - [ ] Walkthrough video
 
 ## Should have
 - [x] Viewer and Editor roles
-- [x] Search, responsive layout, Swagger
+- [x] Search, responsive layout, Swagger (development only)
 
 ## Nice to have
 - [x] Text alignment
