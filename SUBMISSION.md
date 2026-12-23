@@ -8,7 +8,7 @@
 | API | https://ajaia-docs-pgf3.onrender.com/api (needs a signed-in session) |
 | API status | https://ajaia-docs-pgf3.onrender.com/health |
 | Source repository | https://github.com/Dani306/Ajaia-AI-Native-Assessment |
-| Walkthrough video | _TODO: also in `WALKTHROUGH_URL.txt`_ |
+| Walkthrough video | https://drive.google.com/file/d/1C-AUmZoYY_v4d6EnF3hP6iZtqwXMThx7/view |
 
 The free server sleeps when idle, so the first load can take about a minute. The free database expires 30 days after deployment.
 
