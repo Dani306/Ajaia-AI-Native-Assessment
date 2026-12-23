@@ -17,7 +17,7 @@ Each item is ticked only after it has been run and tested.
 - [x] API serving the frontend as one app, in production mode
 - [x] Docker image built and started against an empty database
 - [x] README, ARCHITECTURE, AI_WORKFLOW, SUBMISSION
-- [ ] Live deployment tested
+- [x] Live deployment tested as all three users
 - [ ] Walkthrough video
 
 ## Should have

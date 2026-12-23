@@ -48,6 +48,8 @@ I set the product scope, chose the stack, and gave Claude a detailed specificati
 - Markdown import, and rejection of wrong, empty and oversized files
 - Search, delete with confirmation, and phone-sized layouts
 
+**On the live site**, signed in as each demo user: creating, formatting, autosave, import and sharing work; an editor can't share or delete; a viewer can't save, rename or change their own access, even by calling the API directly.
+
 **Security review:** every document endpoint goes through one access check; simultaneous saves were tested directly (four at once, exactly one accepted); stored content is checked against a list of allowed types; and no secrets are in the source.
 
 ## What AI did not decide
