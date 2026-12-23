@@ -8,6 +8,15 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly currentUser = signal<User | null>(null);
   readonly user = this.currentUser.asReadonly();
+  /** Tabs share one session cookie, so a sign-in elsewhere changes who this tab acts as. */
+  private readonly otherTabs = new BroadcastChannel('ajaia-sign-in');
+
+  constructor() {
+    this.otherTabs.onmessage = ({ data: userId }: MessageEvent<string>) => {
+      const shown = this.currentUser();
+      if (shown && shown.id !== userId) location.reload(); // show the account that is really signed in
+    };
+  }
 
   /** Asks the server who is signed in; the session cookie isn't readable from scripts. */
   async restore(): Promise<User | null> {
@@ -21,9 +30,9 @@ export class AuthService {
   }
 
   async login(email: string, password: string): Promise<void> {
-    this.currentUser.set(
-      await firstValueFrom(this.http.post<User>('/api/auth/login', { email, password })),
-    );
+    const user = await firstValueFrom(this.http.post<User>('/api/auth/login', { email, password }));
+    this.currentUser.set(user);
+    this.otherTabs.postMessage(user.id);
   }
 
   async logout(): Promise<void> {

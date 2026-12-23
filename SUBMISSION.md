@@ -22,7 +22,7 @@ Password for all three: `Demo@123`
 | Sarah Chen | sarah@ajaia.demo |
 | James Wilson | james@ajaia.demo |
 
-**To review sharing:** sign in as Alex, create a document, and share it with Sarah as "Can edit" and James as "Can view". Log out and open it as each of them.
+**To review sharing:** sign in as Alex, create a document, and share it with Sarah as "Can edit" and James as "Can view". Log out and open it as each of them. Tabs in one browser share a session, so signing in as someone else switches every tab. To see two people side by side, open the second one in a private window.
 
 ## What is included
 

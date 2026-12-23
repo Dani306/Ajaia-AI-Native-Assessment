@@ -17,7 +17,7 @@ All three use the password `Demo@123`. The sign-in page lists them; choose one t
 
 These are public demo accounts. Don't store anything private in them.
 
-**Try sharing in two minutes:** sign in as Alex, create a document, choose **Share**, give Sarah "Can edit" and James "Can view". Then use **Log out or switch account** to open it as each of them.
+**Try sharing in two minutes:** sign in as Alex, create a document, choose **Share**, give Sarah "Can edit" and James "Can view". Then use **Log out or switch account** to open it as each of them. Tabs in one browser share a session, so signing in as someone else switches every tab. To see two people side by side, open the second one in a private window.
 
 ## Features
 
