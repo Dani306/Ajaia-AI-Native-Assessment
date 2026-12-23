@@ -30,7 +30,7 @@ I set the product scope, chose the stack, and gave Claude a detailed specificati
 
 ## How it was verified
 
-**Automated:** 34 API tests run the real application against real PostgreSQL, with no mocked permissions. 10 frontend tests cover autosave timing, retries, conflicts and error messages.
+**Automated:** 37 backend tests, 34 of which run the real application against real PostgreSQL with no mocked permissions. 10 frontend tests cover autosave timing, retries, conflicts and error messages.
 
 **Testing the tests:** in a throwaway copy, the viewer rule and the version check were deliberately removed. Of the seven tests run against it, the three that cover those rules failed.
 

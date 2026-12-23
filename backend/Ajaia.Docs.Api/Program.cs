@@ -17,8 +17,9 @@ if (Environment.GetEnvironmentVariable("PORT") is { Length: > 0 } port)
 
 builder.Services.AddDbContext<AppDbContext>((services, options) =>
     options.UseNpgsql(
-        services.GetRequiredService<IConfiguration>().GetConnectionString("Default")
-            ?? throw new InvalidOperationException("Set ConnectionStrings__Default to a PostgreSQL connection string."),
+        DatabaseUrl.ToConnectionString(
+            services.GetRequiredService<IConfiguration>().GetConnectionString("Default")
+                ?? throw new InvalidOperationException("Set ConnectionStrings__Default to a PostgreSQL connection string.")),
         npgsql => npgsql.EnableRetryOnFailure()));
 
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();

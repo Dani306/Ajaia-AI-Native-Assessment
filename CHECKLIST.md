@@ -9,7 +9,7 @@ Each item is ticked only after it has been run and tested.
 - [x] Permissions enforced by the API
 - [x] Sharing: grant, change and revoke access
 - [x] Import `.txt` and `.md`
-- [x] Automated tests against real PostgreSQL (34) and for the frontend (10)
+- [x] Automated tests for the backend (37, of which 34 use real PostgreSQL) and the frontend (10)
 - [x] Login page, sidebar and dashboard
 - [x] Rich-text editor and toolbar
 - [x] Autosave with version check, retry and conflict handling

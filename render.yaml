@@ -1,14 +1,24 @@
-# Render blueprint: one free web service. The database is a free Neon PostgreSQL project.
+# Render blueprint: one free web service and one free PostgreSQL database.
 services:
   - type: web
     name: ajaia-docs
     runtime: docker
     plan: free
+    region: oregon
     healthCheckPath: /health
     envVars:
       - key: ConnectionStrings__Default
-        sync: false # entered in Render's dashboard, never committed
+        fromDatabase:
+          name: ajaia-docs-db
+          property: connectionString
       - key: Jwt__Key
         generateValue: true
       - key: SeedDemoData
         value: "true"
+
+databases:
+  - name: ajaia-docs-db
+    plan: free
+    region: oregon # same as the app, so they can use Render's private network
+    postgresMajorVersion: "17"
+    ipAllowList: [] # no access from the public internet

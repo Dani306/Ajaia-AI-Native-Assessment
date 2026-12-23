@@ -73,7 +73,7 @@ Set through environment variables. Locally, every value has a working default.
 
 | Variable | Needed in production | Purpose |
 |---|---|---|
-| `ConnectionStrings__Default` | Yes | PostgreSQL connection string, e.g. `Host=…;Database=…;Username=…;Password=…;SSL Mode=Require` |
+| `ConnectionStrings__Default` | Yes | PostgreSQL connection string (`Host=…;Database=…;Username=…;Password=…`) or address (`postgresql://…`) |
 | `Jwt__Key` | Yes | Random text of at least 32 characters that signs sessions. The app won't start without it. In development a temporary key is generated, so restarting the API signs everyone out. |
 | `SeedDemoData` | For the demo | `true` creates the demo accounts in an empty database |
 | `PORT` | Set by the host | Port to listen on |
@@ -103,11 +103,12 @@ npm test -- --watch=false
 
 ## Deployment
 
-One Docker image serves both the frontend and the API. [`render.yaml`](render.yaml) describes a free Render web service, and the database is a free Neon project:
+One Docker image serves both the frontend and the API. [`render.yaml`](render.yaml) describes everything Render needs: a free web service and a free PostgreSQL database.
 
-1. Create a PostgreSQL project on Neon and copy its **.NET** connection string.
-2. In Render, choose **New → Blueprint** and select this repository.
-3. Paste the connection string when Render asks for `ConnectionStrings__Default`. Render generates `Jwt__Key` itself.
+1. In Render, choose **New → Blueprint** and select this repository.
+2. Check that both plans say **Free**, then apply.
+
+Render creates the database, connects the app to it, and generates `Jwt__Key`. There are no secrets to copy.
 
 ## Known limitations
 
@@ -115,5 +116,6 @@ One Docker image serves both the frontend and the API. [`render.yaml`](render.ya
 - Accounts are the three demo users: no sign-up, password reset or login rate limiting.
 - The document list shows the 200 most recently changed documents.
 - On the free tier the server sleeps when idle, so the first visit can take about a minute.
+- Render's free database expires 30 days after it is created, and has no backups. Any other PostgreSQL server works by changing `ConnectionStrings__Default`.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for how it works and why.

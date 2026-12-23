@@ -9,7 +9,7 @@
 | Source repository | https://github.com/Dani306/Ajaia-AI-Native-Assessment |
 | Walkthrough video | _TODO: also in `walkthrough-video-url.txt`_ |
 
-The free server sleeps when idle, so the first load can take about a minute.
+The free server sleeps when idle, so the first load can take about a minute. The free database expires 30 days after deployment.
 
 ## Demo accounts
 
