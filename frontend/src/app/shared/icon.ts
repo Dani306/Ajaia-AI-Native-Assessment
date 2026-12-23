@@ -2,13 +2,13 @@ import { Component, computed, input } from '@angular/core';
 import ArrowLeft from 'lucide/dist/esm/icons/arrow-left.mjs';
 import Bold from 'lucide/dist/esm/icons/letter-b.mjs';
 import Check from 'lucide/dist/esm/icons/check.mjs';
-import Clock from 'lucide/dist/esm/icons/clock.mjs';
 import CloudOff from 'lucide/dist/esm/icons/cloud-off.mjs';
 import FileText from 'lucide/dist/esm/icons/file-text.mjs';
+import House from 'lucide/dist/esm/icons/house.mjs';
 import Italic from 'lucide/dist/esm/icons/italic.mjs';
+import Link from 'lucide/dist/esm/icons/link.mjs';
 import List from 'lucide/dist/esm/icons/list.mjs';
 import ListOrdered from 'lucide/dist/esm/icons/list-ordered.mjs';
-import LoaderCircle from 'lucide/dist/esm/icons/loader-circle.mjs';
 import LogOut from 'lucide/dist/esm/icons/log-out.mjs';
 import Plus from 'lucide/dist/esm/icons/plus.mjs';
 import Redo2 from 'lucide/dist/esm/icons/redo-2.mjs';
@@ -32,13 +32,13 @@ const ICONS = {
   'arrow-left': ArrowLeft,
   bold: Bold,
   check: Check,
-  clock: Clock,
   'cloud-off': CloudOff,
   'file-text': FileText,
+  house: House,
   italic: Italic,
+  link: Link,
   list: List,
   'list-ordered': ListOrdered,
-  'loader-circle': LoaderCircle,
   'log-out': LogOut,
   plus: Plus,
   'redo-2': Redo2,

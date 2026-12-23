@@ -11,7 +11,7 @@ export const routes: Routes = [
     component: Shell,
     canActivate: [requireSignIn],
     children: [
-      { path: '', component: Dashboard, data: { view: 'recent' }, title: 'Ajaia Docs' },
+      { path: '', component: Dashboard, data: { view: 'home' }, title: 'Ajaia Docs' },
       { path: 'mine', component: Dashboard, data: { view: 'mine' }, title: 'My documents · Ajaia Docs' },
       { path: 'shared', component: Dashboard, data: { view: 'shared' }, title: 'Shared with me · Ajaia Docs' },
     ],

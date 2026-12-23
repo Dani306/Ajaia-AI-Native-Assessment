@@ -4,7 +4,7 @@ import { Component, type ElementRef, input, output, viewChild } from '@angular/c
 @Component({
   selector: 'app-confirm-dialog',
   template: `
-    <dialog #dialog class="w-full max-w-sm rounded-lg p-5 shadow-xl" aria-labelledby="confirm-title">
+    <dialog #dialog class="dialog max-w-sm" aria-labelledby="confirm-title">
       <h2 id="confirm-title" class="text-base font-semibold">{{ heading() }}</h2>
       <p class="mt-2 break-words text-muted"><ng-content /></p>
       <div class="mt-5 flex justify-end gap-2">

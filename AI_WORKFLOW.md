@@ -28,10 +28,11 @@ I set the product scope, chose the stack, and gave Claude a detailed specificati
 | TipTap's default trailing paragraph | Turned off, because it could change and re-save a document that someone only clicked into |
 | "Something went wrong" when a session ended during editing | Found in browser testing; replaced with a message that says what to do |
 | First version of the deployment | Testing the live site showed the first sign-in took 15 seconds on the free server. Compiling ahead of time and warming up at startup brought it to 1.9 seconds |
+| Editor header that scrolled away with the page | A usability review showed that, far down a long document, the save status and "not saved" warnings were out of sight. Only the document scrolls now |
 
 ## How it was verified
 
-**Automated:** 37 backend tests, 34 of which run the real application against real PostgreSQL with no mocked permissions. 10 frontend tests cover autosave timing, retries, conflicts and error messages.
+**Automated:** 37 backend tests, 34 of which run the real application against real PostgreSQL with no mocked permissions. 14 frontend tests cover autosave timing, retries, conflicts, error messages and dropped files.
 
 **Testing the tests:** in a throwaway copy, the viewer rule and the version check were deliberately removed. Of the seven tests run against it, the three that cover those rules failed.
 
@@ -47,6 +48,7 @@ I set the product scope, chose the stack, and gave Claude a detailed specificati
 - Changing and removing access takes effect; a removed person can no longer open the document
 - Markdown import, and rejection of wrong, empty and oversized files
 - Search, delete with confirmation, and phone-sized layouts
+- Every toolbar button, and every shortcut the toolbar added to its tooltips
 
 **On the live site**, signed in as each demo user: creating, formatting, autosave, import and sharing work; an editor can't share or delete; a viewer can't save, rename or change their own access, even by calling the API directly.
 

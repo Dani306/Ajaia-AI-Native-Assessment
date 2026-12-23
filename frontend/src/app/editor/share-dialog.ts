@@ -6,30 +6,29 @@ import type { Permission, Share, User } from '../core/models';
 import { Avatar } from '../shared/avatar';
 import { Icon } from '../shared/icon';
 
+const verb = (permission: Permission) => (permission === 'editor' ? 'edit' : 'view');
+
 @Component({
   selector: 'app-share-dialog',
   imports: [FormsModule, Avatar, Icon],
   template: `
-    <dialog #dialog class="w-full max-w-md rounded-lg p-5 shadow-xl" aria-labelledby="share-title">
-      <div class="flex items-start gap-3">
-        <h2 id="share-title" class="min-w-0 flex-1 text-base font-semibold break-words">Share “{{ title() }}”</h2>
-        <button type="button" class="icon-btn -mt-1 -mr-1" aria-label="Close" (click)="dialog.close()">
-          <svg icon="x" size="18"></svg>
-        </button>
-      </div>
+    <dialog #dialog class="dialog max-w-md" aria-labelledby="share-title">
+      <h2 id="share-title" class="text-base font-semibold break-words">Share “{{ title() }}”</h2>
+      <p class="mt-1 text-muted">Viewers can read it. Editors can also change and rename it.</p>
 
+      <div class="min-h-36">
       @if (loading()) {
         <p class="mt-4 text-muted" role="status">Loading…</p>
       } @else {
         @if (available().length) {
           <form class="mt-4 flex flex-wrap gap-2" (ngSubmit)="add()">
-            <select class="field min-w-40 flex-1" name="person" aria-label="Person" [(ngModel)]="person">
+            <select class="field max-sm:basis-full sm:w-auto sm:min-w-40 sm:flex-1" name="person" aria-label="Person" [(ngModel)]="person">
               <option value="" disabled>Choose a person</option>
               @for (user of available(); track user.id) {
                 <option [value]="user.id">{{ user.name }} ({{ user.email }})</option>
               }
             </select>
-            <select class="field w-auto!" name="permission" aria-label="Access" [(ngModel)]="permission">
+            <select class="field w-auto! max-sm:flex-1" name="permission" aria-label="Access" [(ngModel)]="permission">
               <option value="viewer">Can view</option>
               <option value="editor">Can edit</option>
             </select>
@@ -63,9 +62,17 @@ import { Icon } from '../shared/icon';
           }
         </ul>
       }
+      </div>
       @if (error()) {
-        <p class="notice mt-3" role="alert">{{ error() }}</p>
+        <p class="notice mt-3 break-words" role="alert">{{ error() }}</p>
       }
+      <p class="mt-2 min-h-5 text-accent-dark" role="status">{{ message() }}</p>
+      <div class="mt-3 flex items-center justify-between gap-2 border-t border-line pt-4">
+        <button type="button" class="btn" title="Only people with access can open it" (click)="copyLink()">
+          <svg icon="link" size="16"></svg> Copy link
+        </button>
+        <button type="button" class="btn" (click)="dialog.close()">Done</button>
+      </div>
     </dialog>
   `,
 })
@@ -88,6 +95,8 @@ export class ShareDialog {
   protected readonly loading = signal(true);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
+  /** Confirms the last change, which is otherwise easy to miss. */
+  protected readonly message = signal('');
 
   async open(): Promise<void> {
     this.loading.set(true);
@@ -102,9 +111,11 @@ export class ShareDialog {
 
   protected add(): Promise<void> {
     return this.run(async () => {
+      const name = this.users().find((user) => user.id === this.person())?.name;
       await this.api.share(this.documentId(), this.person(), this.permission());
       this.person.set('');
       await this.refresh();
+      this.message.set(`${name} can now ${verb(this.permission())} this document.`);
     });
   }
 
@@ -112,6 +123,7 @@ export class ShareDialog {
     return this.run(async () => {
       await this.api.share(this.documentId(), share.user.id, permission);
       await this.refresh();
+      this.message.set(`${share.user.name} can now ${verb(permission)} this document.`);
     });
   }
 
@@ -119,7 +131,20 @@ export class ShareDialog {
     return this.run(async () => {
       await this.api.revoke(this.documentId(), share.user.id);
       await this.refresh();
+      this.message.set(`${share.user.name} no longer has access.`);
     });
+  }
+
+  protected async copyLink(): Promise<void> {
+    const link = `${location.origin}/documents/${this.documentId()}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      this.error.set('');
+      this.message.set('Link copied. Only people with access can open it.');
+    } catch {
+      this.message.set('');
+      this.error.set(`The browser didn't allow copying. The link is ${link}`);
+    }
   }
 
   private async refresh(): Promise<void> {
@@ -131,6 +156,7 @@ export class ShareDialog {
     if (this.busy()) return;
     this.busy.set(true);
     this.error.set('');
+    this.message.set('');
     try {
       await action();
     } catch (error) {

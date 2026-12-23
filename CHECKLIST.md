@@ -9,7 +9,7 @@ Each item is ticked only after it has been run and tested.
 - [x] Permissions enforced by the API
 - [x] Sharing: grant, change and revoke access
 - [x] Import `.txt` and `.md`
-- [x] Automated tests for the backend (37, of which 34 use real PostgreSQL) and the frontend (10)
+- [x] Automated tests for the backend (37, of which 34 use real PostgreSQL) and the frontend (14)
 - [x] Login page, sidebar and dashboard
 - [x] Rich-text editor and toolbar
 - [x] Autosave with version check, retry and conflict handling
@@ -26,6 +26,7 @@ Each item is ticked only after it has been run and tested.
 
 ## Nice to have
 - [x] Text alignment
+- [x] Usability pass: header and warnings always visible, name-first new documents, drag-and-drop import, clearer sharing, toolbar that wraps on phones
 
 ## Cut
 Real-time editing, comments, version history, `.docx` import, export

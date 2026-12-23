@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { DocumentSummary } from '../core/models';
@@ -6,7 +7,7 @@ import { Icon } from '../shared/icon';
 
 @Component({
   selector: 'app-document-list',
-  imports: [RouterLink, TimeAgoPipe, Icon],
+  imports: [RouterLink, DatePipe, TimeAgoPipe, Icon],
   template: `
     <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line bg-white">
       @for (doc of documents(); track doc.id) {
@@ -18,17 +19,14 @@ import { Icon } from '../shared/icon';
           }
           <div class="min-w-0 flex-1">
             <a [routerLink]="['/documents', doc.id]" class="block truncate font-medium after:absolute after:inset-0">{{ doc.title }}</a>
-            <p class="truncate text-muted lg:hidden">
-              {{ doc.access === 'owner' ? 'You' : doc.owner.name }} · {{ doc.updatedAt | timeAgo }}
-            </p>
+            <p class="truncate text-muted lg:hidden">{{ about(doc) }} · {{ doc.updatedAt | timeAgo }}</p>
           </div>
           @if (doc.access !== 'owner') {
             <span class="badge">{{ doc.access === 'editor' ? 'Can edit' : 'View only' }}</span>
-          } @else if (doc.shareCount) {
-            <span class="badge gap-1"><svg icon="users" size="12"></svg> Shared with {{ doc.shareCount }}</span>
           }
-          <span class="w-28 truncate text-muted max-lg:hidden">{{ doc.access === 'owner' ? 'You' : doc.owner.name }}</span>
-          <time class="w-28 text-right text-muted max-lg:hidden" [attr.datetime]="doc.updatedAt">{{ doc.updatedAt | timeAgo }}</time>
+          <span class="w-32 truncate text-muted max-lg:hidden">{{ about(doc) }}</span>
+          <time class="w-32 text-right text-muted max-lg:hidden" [attr.datetime]="doc.updatedAt"
+            [title]="'Last edited ' + (doc.updatedAt | date: 'medium')">{{ doc.updatedAt | timeAgo }}</time>
           @if (doc.access === 'owner') {
             <button type="button" class="icon-btn relative z-10 hover:text-danger" title="Delete"
               [attr.aria-label]="'Delete ' + doc.title" (click)="remove.emit(doc)">
@@ -45,4 +43,10 @@ import { Icon } from '../shared/icon';
 export class DocumentList {
   readonly documents = input.required<DocumentSummary[]>();
   readonly remove = output<DocumentSummary>();
+
+  /** Who else is involved: the owner, or for your own documents how far they are shared. */
+  protected about(doc: DocumentSummary): string {
+    if (doc.access !== 'owner') return doc.owner.name;
+    return doc.shareCount ? `Shared with ${doc.shareCount}` : 'Private';
+  }
 }

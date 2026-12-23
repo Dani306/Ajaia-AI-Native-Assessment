@@ -21,16 +21,10 @@ import { Icon } from '../shared/icon';
             <svg icon="log-out" size="18"></svg>
           </button>
         </div>
-        <div class="px-3 max-md:hidden">
-          <button type="button" class="btn btn-primary w-full" [disabled]="creator.busy()" (click)="creator.create()">
-            <svg icon="plus" size="16"></svg>
-            {{ creator.busy() === 'creating' ? 'Creating…' : 'New document' }}
-          </button>
-        </div>
-        <nav aria-label="Documents" class="flex gap-1 px-3 pb-2 max-md:[&_svg]:hidden md:mt-4 md:flex-col">
+        <nav aria-label="Documents" class="flex gap-1 px-3 pb-2 max-md:[&_svg]:hidden md:flex-col">
           <a routerLink="/" routerLinkActive="bg-accent-soft! text-accent-dark!" ariaCurrentWhenActive="page"
             [routerLinkActiveOptions]="{ exact: true }" [class]="navLink">
-            <svg icon="clock" size="16"></svg> Recent
+            <svg icon="house" size="16"></svg> Home
           </a>
           <a routerLink="/mine" routerLinkActive="bg-accent-soft! text-accent-dark!" ariaCurrentWhenActive="page" [class]="navLink">
             <svg icon="file-text" size="16"></svg> My documents
@@ -67,7 +61,6 @@ import { Icon } from '../shared/icon';
 export class Shell {
   protected readonly auth = inject(AuthService);
   protected readonly store = inject(DocumentsStore);
-  protected readonly creator = inject(NewDocumentService);
   private readonly router = inject(Router);
   protected readonly logoutError = signal('');
   protected readonly navLink =

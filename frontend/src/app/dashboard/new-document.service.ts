@@ -20,10 +20,14 @@ export class NewDocumentService {
   import(file: File): Promise<void> {
     // The server checks again; this only gives a faster answer.
     if (!/\.(txt|md)$/i.test(file.name)) {
-      return this.fail('Only .txt and .md files can be imported.');
+      return this.fail(`“${file.name}” can't be imported. Choose a .txt or .md file.`);
     }
-    if (file.size > MAX_FILE_BYTES) return this.fail('Files can be up to 1 MB.');
+    if (file.size > MAX_FILE_BYTES) return this.fail(`“${file.name}” is too large. Files can be up to 1 MB.`);
     return this.run('importing', () => this.api.import(file));
+  }
+
+  importDropped(files: FileList): Promise<void> {
+    return files.length === 1 ? this.import(files[0]) : this.fail('Drop one file at a time.');
   }
 
   private async run(kind: 'creating' | 'importing', make: () => Promise<{ id: string }>): Promise<void> {

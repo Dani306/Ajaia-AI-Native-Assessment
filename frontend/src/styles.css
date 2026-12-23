@@ -25,9 +25,6 @@
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
   }
-  dialog {
-    margin: auto;
-  }
   dialog::backdrop {
     background: rgb(27 31 35 / 0.35);
   }
@@ -44,10 +41,14 @@
     @apply border-danger bg-danger text-white hover:opacity-90;
   }
   .icon-btn {
-    @apply inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-canvas hover:text-ink disabled:opacity-40;
+    @apply inline-flex size-8 pointer-coarse:size-9 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-canvas hover:text-ink disabled:opacity-40;
   }
   .field {
-    @apply h-9 w-full rounded-md border border-line bg-white px-3 placeholder:text-muted;
+    /* 16px on phones: iOS zooms the page when a smaller field gets focus. */
+    @apply h-9 w-full rounded-md border border-line bg-white px-3 placeholder:text-muted max-sm:text-base;
+  }
+  .dialog {
+    @apply m-auto w-[calc(100%-2rem)] rounded-lg p-5 shadow-xl;
   }
   .badge {
     @apply inline-flex items-center rounded-full bg-canvas px-2 py-0.5 text-xs font-medium text-muted;
@@ -99,7 +100,11 @@
   }
 }
 
-/* The page shows the focus ring, so the caret isn't boxed in twice. */
-.page:focus-within {
-  border-color: var(--color-accent);
+/* Shown while the document has no text. */
+.document > p:only-child:has(> br:only-child)::before {
+  @apply pointer-events-none float-left h-0 text-muted;
+  content: 'Start writing…';
+}
+.document[contenteditable='false'] > p:only-child:has(> br:only-child)::before {
+  content: 'This document is empty.';
 }

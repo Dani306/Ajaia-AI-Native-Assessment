@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { messageFrom } from '../core/errors';
 import type { DocumentSummary } from '../core/models';
@@ -9,18 +10,27 @@ import { DocumentsStore } from './documents.store';
 import { NewDocumentService } from './new-document.service';
 import { Icon } from '../shared/icon';
 
-export type DashboardView = 'recent' | 'mine' | 'shared';
-const RECENT_COUNT = 5;
+export type DashboardView = 'home' | 'mine' | 'shared';
+const HOME_COUNT = 5;
 
 interface Section {
-  heading: string;
+  /** Left out when it would repeat the page's own heading. */
+  heading?: string;
   documents: DocumentSummary[];
   empty: string;
+  /** Where to see the rest, when only the latest are listed. */
+  allAt?: string;
+  total?: number;
 }
 
 @Component({
   selector: 'app-dashboard',
-  imports: [FormsModule, DocumentList, ConfirmDialog, Icon],
+  imports: [FormsModule, RouterLink, DocumentList, ConfirmDialog, Icon],
+  host: {
+    '(window:dragover)': 'dragOver($event)',
+    '(window:dragleave)': 'dragLeave($event)',
+    '(window:drop)': 'drop($event)',
+  },
   template: `
     <div class="mx-auto max-w-4xl px-4 py-6 md:px-8 md:py-10">
       <header class="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -36,7 +46,9 @@ interface Section {
           </button>
           <input #file type="file" accept=".txt,.md" hidden (change)="importFrom(file)" />
         </div>
-        <p class="w-full text-xs sm:text-right text-muted">Import .txt or .md files, up to 1 MB</p>
+        <p class="w-full text-xs text-muted sm:text-right">
+          Import a .txt or .md file up to 1 MB<span class="pointer-coarse:hidden">, or drop it on this page</span>
+        </p>
       </header>
 
       @if (creator.error() || deleteError()) {
@@ -45,7 +57,7 @@ interface Section {
 
       <div class="relative mt-4">
         <svg icon="search" size="16" class="pointer-events-none absolute top-2.5 left-3 text-muted"></svg>
-        <input class="field pl-9" type="search" placeholder="Search by name or owner" aria-label="Search documents"
+        <input class="field pl-9" type="search" [placeholder]="view() === 'mine' ? 'Search by name' : 'Search by name or owner'" aria-label="Search documents"
           [(ngModel)]="query" />
       </div>
 
@@ -64,9 +76,16 @@ interface Section {
           </div>
         }
         @default {
-          @for (section of sections(); track section.heading) {
+          @for (section of sections(); track $index) {
             <section class="mt-8">
-              <h2 class="mb-2 font-semibold">{{ section.heading }}</h2>
+              @if (section.heading) {
+                <div class="mb-2 flex items-baseline justify-between gap-4">
+                  <h2 class="font-semibold">{{ section.heading }}</h2>
+                  @if (section.allAt) {
+                    <a [routerLink]="section.allAt" class="font-medium text-accent hover:underline">View all {{ section.total }}</a>
+                  }
+                </div>
+              }
               @if (section.documents.length) {
                 <app-document-list [documents]="section.documents" (remove)="askToDelete($event)" />
               } @else {
@@ -78,6 +97,12 @@ interface Section {
       }
     </div>
 
+    @if (dragging()) {
+      <div class="pointer-events-none fixed inset-3 z-20 flex items-center justify-center rounded-lg border-2 border-dashed border-accent bg-accent-soft/95 text-base font-medium text-accent-dark">
+        Drop a .txt or .md file to import it
+      </div>
+    }
+
     <app-confirm-dialog heading="Delete this document?" action="Delete" (confirmed)="delete()">
       “{{ toDelete()?.title }}” will be permanently deleted{{ toDelete()?.shareCount ? ', including for everyone it is shared with' : '' }}.
     </app-confirm-dialog>
@@ -85,7 +110,7 @@ interface Section {
 })
 export class Dashboard {
   /** Comes from the route's data. */
-  readonly view = input<DashboardView>('recent');
+  readonly view = input<DashboardView>('home');
 
   protected readonly store = inject(DocumentsStore);
   protected readonly creator = inject(NewDocumentService);
@@ -95,6 +120,7 @@ export class Dashboard {
   protected readonly query = signal('');
   protected readonly toDelete = signal<DocumentSummary | null>(null);
   protected readonly deleteError = signal('');
+  protected readonly dragging = signal(false);
 
   protected readonly heading = computed(() => {
     if (this.view() === 'mine') return 'My documents';
@@ -103,27 +129,53 @@ export class Dashboard {
   });
 
   protected readonly sections = computed<Section[]>(() => {
-    const { all, owned, shared } = { all: this.store.all(), owned: this.store.owned(), shared: this.store.shared() };
-    const mine = { heading: 'My documents', documents: owned, empty: 'You have no documents yet. Create one or import a file.' };
-    const others = { heading: 'Shared with me', documents: shared, empty: 'Nothing has been shared with you yet.' };
+    const [all, owned, shared] = [this.store.all(), this.store.owned(), this.store.shared()];
 
     const query = this.query().trim().toLowerCase();
     if (query) {
-      const pool = { recent: all, mine: owned, shared }[this.view()];
+      const pool = { home: all, mine: owned, shared }[this.view()];
       const matches = pool.filter((d) => `${d.title} ${d.owner.name}`.toLowerCase().includes(query));
       return [{ heading: 'Search results', documents: matches, empty: `No documents match “${this.query().trim()}”.` }];
     }
-    if (this.view() === 'mine') return [{ ...mine, heading: 'All my documents' }];
-    if (this.view() === 'shared') return [{ ...others, heading: 'Documents other people own' }];
-    // With only a few documents, a separate "recent" list would just repeat them.
-    const recent = { heading: 'Recently edited', documents: all.slice(0, RECENT_COUNT), empty: '' };
-    return all.length > RECENT_COUNT ? [recent, mine, others] : [mine, others];
+
+    const mine = { documents: owned, empty: 'You have no documents yet. Create one or import a file to get started.' };
+    const others = { documents: shared, empty: 'Documents that other people share with you will appear here.' };
+    if (this.view() === 'mine') return [mine];
+    if (this.view() === 'shared') return [others];
+    return [
+      { ...mine, ...this.latest(owned, '/mine'), heading: 'My documents' },
+      { ...others, ...this.latest(shared, '/shared'), heading: 'Shared with me' },
+    ];
   });
+
+  /** The list arrives newest first. */
+  private latest(documents: DocumentSummary[], allAt: string): Partial<Section> {
+    if (documents.length <= HOME_COUNT) return {};
+    return { documents: documents.slice(0, HOME_COUNT), allAt, total: documents.length };
+  }
 
   protected importFrom(input: HTMLInputElement): void {
     const file = input.files?.[0];
     input.value = ''; // lets the same file be chosen again
     if (file) void this.creator.import(file);
+  }
+
+  protected dragOver(event: DragEvent): void {
+    if (!event.dataTransfer?.types.includes('Files')) return; // for example, dragged text
+    event.preventDefault(); // without this the browser would open the file instead
+    this.dragging.set(true);
+  }
+
+  protected dragLeave(event: DragEvent): void {
+    if (!event.relatedTarget) this.dragging.set(false); // left the window, not just an element
+  }
+
+  protected drop(event: DragEvent): void {
+    if (!this.dragging()) return;
+    event.preventDefault();
+    this.dragging.set(false);
+    const files = event.dataTransfer?.files;
+    if (files?.length) void this.creator.importDropped(files);
   }
 
   protected askToDelete(document: DocumentSummary): void {

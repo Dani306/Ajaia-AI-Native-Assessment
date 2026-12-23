@@ -1,61 +1,81 @@
 import { Component, computed, effect, input, signal } from '@angular/core';
-import type { Editor } from '@tiptap/core';
-import { Icon } from '../shared/icon';
+import type { ChainedCommands, Editor } from '@tiptap/core';
+import { Icon, type IconName } from '../shared/icon';
 
 const HEADINGS = [1, 2, 3] as const;
+
+const isMac = /Mac|iPhone|iPad/.test(navigator.userAgent);
+const keys = (combination: string) =>
+  isMac ? combination.replace('Ctrl+', '⌘').replace('Shift+', '⇧') : combination;
+
+interface Action {
+  label: string;
+  icon: IconName;
+  shortcut: string;
+  isOn: (editor: Editor) => boolean;
+  run: (chain: ChainedCommands) => ChainedCommands;
+}
+
+/** The shortcuts are TipTap's own; they are listed here only to show them. */
+const GROUPS: Action[][] = [
+  [
+    { label: 'Bold', icon: 'bold', shortcut: 'Ctrl+B', isOn: (e) => e.isActive('bold'), run: (c) => c.toggleBold() },
+    { label: 'Italic', icon: 'italic', shortcut: 'Ctrl+I', isOn: (e) => e.isActive('italic'), run: (c) => c.toggleItalic() },
+    { label: 'Underline', icon: 'underline', shortcut: 'Ctrl+U', isOn: (e) => e.isActive('underline'), run: (c) => c.toggleUnderline() },
+    { label: 'Strikethrough', icon: 'strikethrough', shortcut: 'Ctrl+Shift+S', isOn: (e) => e.isActive('strike'), run: (c) => c.toggleStrike() },
+  ],
+  [
+    { label: 'Bulleted list', icon: 'list', shortcut: 'Ctrl+Shift+8', isOn: (e) => e.isActive('bulletList'), run: (c) => c.toggleBulletList() },
+    { label: 'Numbered list', icon: 'list-ordered', shortcut: 'Ctrl+Shift+7', isOn: (e) => e.isActive('orderedList'), run: (c) => c.toggleOrderedList() },
+    { label: 'Quote', icon: 'text-quote', shortcut: 'Ctrl+Shift+B', isOn: (e) => e.isActive('blockquote'), run: (c) => c.toggleBlockquote() },
+  ],
+  [
+    { label: 'Align left', icon: 'text-align-start', shortcut: 'Ctrl+Shift+L', isOn: (e) => alignment(e) === 'left', run: (c) => c.unsetTextAlign() },
+    { label: 'Align center', icon: 'text-align-center', shortcut: 'Ctrl+Shift+E', isOn: (e) => alignment(e) === 'center', run: (c) => c.setTextAlign('center') },
+    { label: 'Align right', icon: 'text-align-end', shortcut: 'Ctrl+Shift+R', isOn: (e) => alignment(e) === 'right', run: (c) => c.setTextAlign('right') },
+  ],
+];
+
+function alignment(editor: Editor): string {
+  return ['center', 'right'].find((textAlign) => editor.isActive({ textAlign })) ?? 'left';
+}
 
 @Component({
   selector: 'app-toolbar',
   imports: [Icon],
   host: { role: 'toolbar', 'aria-label': 'Formatting' },
   template: `
-    <!-- Keeps the text selection when a button is pressed. -->
-    <div class="mx-auto flex max-w-4xl items-center gap-0.5 overflow-x-auto px-3 py-1.5" (mousedown)="keepSelection($event)">
-      <button type="button" class="icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo" [disabled]="!state().canUndo"
-        (click)="run().undo().run()"><svg icon="undo-2" size="16"></svg></button>
-      <button type="button" class="icon-btn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" [disabled]="!state().canRedo"
-        (click)="run().redo().run()"><svg icon="redo-2" size="16"></svg></button>
-      <span [class]="divider"></span>
-
-      <select class="h-8 shrink-0 rounded-md bg-transparent px-2 font-medium hover:bg-canvas" aria-label="Text style"
+    <!-- Wraps on narrow screens, so no tool is hidden. Pressing a button keeps the text selection. -->
+    <div class="mx-auto flex max-w-3xl flex-wrap items-center gap-x-1 px-2 py-1.5 sm:gap-x-2 sm:px-3" (mousedown)="keepSelection($event)">
+      <div class="flex">
+        <button type="button" class="icon-btn" [title]="undoTitle" aria-label="Undo" [disabled]="!state().canUndo"
+          (click)="chain().undo().run()"><svg icon="undo-2" size="16"></svg></button>
+        <button type="button" class="icon-btn" [title]="redoTitle" aria-label="Redo" [disabled]="!state().canRedo"
+          (click)="chain().redo().run()"><svg icon="redo-2" size="16"></svg></button>
+      </div>
+      <select class="h-8 rounded-md bg-transparent px-1.5 font-medium hover:bg-canvas sm:border-l sm:border-line" aria-label="Text style"
         [value]="state().block" (change)="setBlock($any($event.target).value)">
         <option value="0">Paragraph</option>
         <option value="1">Heading 1</option>
         <option value="2">Heading 2</option>
         <option value="3">Heading 3</option>
       </select>
-      <span [class]="divider"></span>
-
-      <button type="button" class="icon-btn" title="Bold (Ctrl+B)" aria-label="Bold" [class]="on(state().bold)"
-        [attr.aria-pressed]="state().bold" (click)="run().toggleBold().run()"><svg icon="bold" size="16"></svg></button>
-      <button type="button" class="icon-btn" title="Italic (Ctrl+I)" aria-label="Italic" [class]="on(state().italic)"
-        [attr.aria-pressed]="state().italic" (click)="run().toggleItalic().run()"><svg icon="italic" size="16"></svg></button>
-      <button type="button" class="icon-btn" title="Underline (Ctrl+U)" aria-label="Underline" [class]="on(state().underline)"
-        [attr.aria-pressed]="state().underline" (click)="run().toggleUnderline().run()"><svg icon="underline" size="16"></svg></button>
-      <button type="button" class="icon-btn" title="Strikethrough" aria-label="Strikethrough" [class]="on(state().strike)"
-        [attr.aria-pressed]="state().strike" (click)="run().toggleStrike().run()"><svg icon="strikethrough" size="16"></svg></button>
-      <span [class]="divider"></span>
-
-      <button type="button" class="icon-btn" title="Bulleted list" aria-label="Bulleted list" [class]="on(state().bulletList)"
-        [attr.aria-pressed]="state().bulletList" (click)="run().toggleBulletList().run()"><svg icon="list" size="16"></svg></button>
-      <button type="button" class="icon-btn" title="Numbered list" aria-label="Numbered list" [class]="on(state().orderedList)"
-        [attr.aria-pressed]="state().orderedList" (click)="run().toggleOrderedList().run()"><svg icon="list-ordered" size="16"></svg></button>
-      <button type="button" class="icon-btn" title="Quote" aria-label="Quote" [class]="on(state().blockquote)"
-        [attr.aria-pressed]="state().blockquote" (click)="run().toggleBlockquote().run()"><svg icon="text-quote" size="16"></svg></button>
-      <span [class]="divider"></span>
-
-      <button type="button" class="icon-btn" title="Align left" aria-label="Align left" [class]="on(state().align === 'left')"
-        [attr.aria-pressed]="state().align === 'left'" (click)="run().unsetTextAlign().run()"><svg icon="text-align-start" size="16"></svg></button>
-      <button type="button" class="icon-btn" title="Align center" aria-label="Align center" [class]="on(state().align === 'center')"
-        [attr.aria-pressed]="state().align === 'center'" (click)="run().setTextAlign('center').run()"><svg icon="text-align-center" size="16"></svg></button>
-      <button type="button" class="icon-btn" title="Align right" aria-label="Align right" [class]="on(state().align === 'right')"
-        [attr.aria-pressed]="state().align === 'right'" (click)="run().setTextAlign('right').run()"><svg icon="text-align-end" size="16"></svg></button>
+      @for (group of state().groups; track $index) {
+        <div class="flex gap-0.5 sm:border-l sm:border-line sm:pl-2">
+          @for (action of group; track action.label) {
+            <button type="button" [class]="action.on ? 'icon-btn bg-accent-soft! text-accent-dark!' : 'icon-btn'"
+              [title]="action.title" [attr.aria-label]="action.label" [attr.aria-pressed]="action.on"
+              (click)="action.run(chain()).run()"><svg [icon]="action.icon" size="16"></svg></button>
+          }
+        </div>
+      }
     </div>
   `,
 })
 export class Toolbar {
   readonly editor = input.required<Editor>();
-  protected readonly divider = 'mx-1 h-5 w-px shrink-0 bg-line';
+  protected readonly undoTitle = `Undo (${keys('Ctrl+Z')})`;
+  protected readonly redoTitle = `Redo (${keys('Ctrl+Shift+Z')})`;
 
   /** TipTap isn't signal-based, so this makes the buttons follow the cursor. */
   private readonly transactions = signal(0);
@@ -64,15 +84,14 @@ export class Toolbar {
     this.transactions();
     const editor = this.editor();
     return {
-      bold: editor.isActive('bold'),
-      italic: editor.isActive('italic'),
-      underline: editor.isActive('underline'),
-      strike: editor.isActive('strike'),
-      bulletList: editor.isActive('bulletList'),
-      orderedList: editor.isActive('orderedList'),
-      blockquote: editor.isActive('blockquote'),
+      groups: GROUPS.map((group) =>
+        group.map((action) => ({
+          ...action,
+          on: action.isOn(editor),
+          title: `${action.label} (${keys(action.shortcut)})`,
+        })),
+      ),
       block: String(HEADINGS.find((level) => editor.isActive('heading', { level })) ?? 0),
-      align: ['center', 'right'].find((textAlign) => editor.isActive({ textAlign })) ?? 'left',
       canUndo: editor.can().undo(),
       canRedo: editor.can().redo(),
     };
@@ -87,18 +106,14 @@ export class Toolbar {
     });
   }
 
-  protected run() {
+  protected chain(): ChainedCommands {
     return this.editor().chain().focus();
   }
 
   protected setBlock(value: string): void {
     const level = HEADINGS.find((l) => String(l) === value);
-    if (level) this.run().setHeading({ level }).run();
-    else this.run().setParagraph().run();
-  }
-
-  protected on(active: boolean): string {
-    return active ? 'icon-btn bg-accent-soft! text-accent-dark!' : 'icon-btn';
+    if (level) this.chain().setHeading({ level }).run();
+    else this.chain().setParagraph().run();
   }
 
   protected keepSelection(event: MouseEvent): void {

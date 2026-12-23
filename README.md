@@ -24,8 +24,8 @@ These are public demo accounts. Don't store anything private in them.
 - Create, rename, edit and delete documents
 - Bold, italic, underline, strikethrough, headings 1–3, bulleted and numbered lists, quotes, alignment, undo and redo, with the usual keyboard shortcuts
 - Autosave one second after typing stops, with visible status, automatic retry and conflict protection
-- Import `.txt` and `.md` files of up to 1 MB as new documents
-- Share as **Viewer** or **Editor**, change access, or revoke it
+- Import `.txt` and `.md` files of up to 1 MB as new documents, from a button or by dropping the file on the document list
+- Share as **Viewer** or **Editor**, change access, revoke it, or copy a link that only works for people with access
 - Separate lists for your documents and documents shared with you, plus search
 
 ### Supported files
