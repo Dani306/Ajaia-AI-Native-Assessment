@@ -18,7 +18,7 @@ import { Icon } from '../shared/icon';
           }
           <div class="min-w-0 flex-1">
             <a [routerLink]="['/documents', doc.id]" class="block truncate font-medium after:absolute after:inset-0">{{ doc.title }}</a>
-            <p class="truncate text-muted sm:hidden">
+            <p class="truncate text-muted lg:hidden">
               {{ doc.access === 'owner' ? 'You' : doc.owner.name }} · {{ doc.updatedAt | timeAgo }}
             </p>
           </div>
@@ -27,15 +27,15 @@ import { Icon } from '../shared/icon';
           } @else if (doc.shareCount) {
             <span class="badge gap-1"><svg icon="users" size="12"></svg> Shared with {{ doc.shareCount }}</span>
           }
-          <span class="w-28 truncate text-muted max-sm:hidden">{{ doc.access === 'owner' ? 'You' : doc.owner.name }}</span>
-          <time class="w-28 text-right text-muted max-sm:hidden" [attr.datetime]="doc.updatedAt">{{ doc.updatedAt | timeAgo }}</time>
+          <span class="w-28 truncate text-muted max-lg:hidden">{{ doc.access === 'owner' ? 'You' : doc.owner.name }}</span>
+          <time class="w-28 text-right text-muted max-lg:hidden" [attr.datetime]="doc.updatedAt">{{ doc.updatedAt | timeAgo }}</time>
           @if (doc.access === 'owner') {
             <button type="button" class="icon-btn relative z-10 hover:text-danger" title="Delete"
               [attr.aria-label]="'Delete ' + doc.title" (click)="remove.emit(doc)">
               <svg icon="trash" size="16"></svg>
             </button>
           } @else {
-            <span class="w-8 max-sm:hidden"></span>
+            <span class="w-8 max-lg:hidden"></span>
           }
         </li>
       }

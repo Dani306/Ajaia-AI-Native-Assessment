@@ -27,6 +27,7 @@ I set the product scope, chose the stack, and gave Claude a detailed specificati
 | An indirect dependency with a known high-severity vulnerability | Caught because warnings are treated as errors; pinned to a patched version |
 | TipTap's default trailing paragraph | Turned off, because it could change and re-save a document that someone only clicked into |
 | "Something went wrong" when a session ended during editing | Found in browser testing; replaced with a message that says what to do |
+| First version of the deployment | Testing the live site showed the first sign-in took 15 seconds on the free server. Compiling ahead of time and warming up at startup brought it to 1.9 seconds |
 
 ## How it was verified
 
